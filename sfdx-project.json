@@ -1,12 +1,20 @@
 {
   "packageDirectories": [
     {
+      "versionName": "ver 0.1",
+      "versionNumber": "0.1.0.NEXT",
       "path": "force-app",
-      "default": true
+      "default": true,
+      "package": "Sanctions Screening",
+      "versionDescription": "Automated real-time sanctions screening for Contacts using Levenshtein fuzzy matching, risk scoring, and automated Case creation."
     }
   ],
   "name": "sanctions-screening",
-  "namespace": "",
+  "namespace": "Sanctions",
   "sfdcLoginUrl": "https://login.salesforce.com",
-  "sourceApiVersion": "66.0"
+  "sourceApiVersion": "66.0",
+  "packageAliases": {
+    "Sanctions Screening": "0HoUJ0000003gAn0AI",
+    "Sanctions Screening@0.1.0-1": "04tUJ000009nMwfYAE"
+  }
 }
