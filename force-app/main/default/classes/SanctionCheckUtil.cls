@@ -1,33 +1,34 @@
+/**
+ * @description Sanctions screening utility using Levenshtein fuzzy name matching.
+ *              Scores contact names against an active SanctionList__c watchlist (0–100).
+ */
 public with sharing class SanctionCheckUtil {
 
     /**
-     * Single-argument convenience method.
-     * Queries active SanctionList__c records then delegates to the bulk-safe overload.
-     * Do NOT call this inside a loop or trigger — use checkContact(String, List) instead.
+     * @description Single-argument convenience method. Queries active SanctionList__c
+     *              records then delegates to the bulk-safe overload.
+     *              Do NOT call inside a loop or trigger — use checkContact(String, List) instead.
+     * @param contactName Name to screen (blank or null returns 0)
+     * @return Integer risk score 0–100
      */
     public static Integer checkContact(String contactName) {
         List<SanctionList__c> sanctions = [
             SELECT EntityName__c, RiskScore__c
             FROM SanctionList__c
             WHERE IsActive__c = true
+            WITH USER_MODE
         ];
         return checkContact(contactName, sanctions);
     }
 
     /**
-     * Bulk-safe overload. Scores contactName against a caller-supplied list of
-     * active SanctionList__c records using Levenshtein fuzzy matching.
-     *
-     * Score bands (before 80/20 blend with record RiskScore__c):
-     *   distance 0        → 100  (exact match)
-     *   distance 1–3      →  80–99
-     *   distance 4–6      →  50–79
-     *   distance 7–10     →  20–49
-     *   distance > 10     →   0  (no meaningful hit)
-     *
-     * @param contactName  Name to screen (blank or null → 0)
+     * @description Bulk-safe overload. Scores contactName against a caller-supplied list of
+     *              active SanctionList__c records using Levenshtein fuzzy matching.
+     *              Score bands (before 80/20 blend with record RiskScore__c):
+     *              distance 0 = 100, 1-3 = 80-99, 4-6 = 50-79, 7-10 = 20-49, >10 = 0.
+     * @param contactName  Name to screen (blank or null returns 0)
      * @param sanctions    Pre-fetched active SanctionList__c records
-     * @return             Integer risk score 0–100
+     * @return Integer risk score 0–100
      */
     public static Integer checkContact(String contactName, List<SanctionList__c> sanctions) {
         if (String.isBlank(contactName)) {
